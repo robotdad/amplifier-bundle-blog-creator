@@ -1,0 +1,40 @@
+name: blog-creator
+description: AI-powered blog creation with style-aware generation
+
+context:
+  include:
+    - blog-creator:context/blog-creator-instructions.md
+
+agents:
+  style-analyzer:
+    path: agents/style-analyzer.md
+    description: Extracts writing style patterns from sample documents
+    
+  content-drafter:
+    path: agents/content-drafter.md
+    description: Generates and revises blog posts matching extracted style
+    
+  content-reviewer:
+    path: agents/content-reviewer.md
+    description: Reviews drafts for source accuracy and style consistency
+    
+  illustrator:
+    path: agents/illustrator.md
+    description: Generates contextual AI images for blog posts
+
+# No tools in Phase 1 - using foundation tools
+# Phase 2 will add:
+# tools:
+#   style-extraction:
+#     type: mcp
+#     path: tools/style-extraction/
+#   image-generation:
+#     type: mcp
+#     path: tools/image-generation/
+#   markdown-utils:
+#     type: mcp
+#     path: tools/markdown-utils/
+
+session:
+  default_agent: content-drafter
+  max_turns: 50

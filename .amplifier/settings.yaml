@@ -1,0 +1,51 @@
+# Amplifier Settings for Blog Creator Bundle
+# This file configures providers, tools, and runtime behavior
+
+providers:
+  # Anthropic provider for content generation
+  - module: provider-anthropic
+    config:
+      api_key: ${ANTHROPIC_API_KEY}
+      default_model: claude-sonnet-4-5
+      max_tokens: 4096
+
+  # Optional: OpenAI for image generation (DALL-E)
+  - module: provider-openai
+    config:
+      api_key: ${OPENAI_API_KEY}
+      
+  # Optional: Google for image generation (Imagen)
+  - module: provider-google
+    config:
+      api_key: ${GOOGLE_API_KEY}
+
+modules:
+  tools:
+    # Style extraction tool configuration
+    - module: tool-style-extraction
+      config:
+        min_samples: 3
+        max_samples: 5
+        min_sample_length: 500
+        
+    # Image generation tool configuration
+    - module: tool-image-generation
+      config:
+        default_provider: openai  # or "google"
+        default_style: photorealistic
+        default_size: "1024x1024"
+        
+    # Markdown utilities (library, no config needed)
+    # - module: markdown-utils
+
+# Session configuration
+session:
+  max_turns: 50
+  save_history: true
+  working_dir: ./.amplifier/sessions
+
+# Recipe execution configuration
+recipes:
+  working_dir: ./ai_working
+  auto_cleanup: false
+  save_intermediate: true

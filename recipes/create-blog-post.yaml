@@ -1,0 +1,155 @@
+name: create-blog-post
+version: 1.0.0
+description: Multi-stage blog post creation with style-aware generation and iterative refinement
+
+inputs:
+  topic:
+    type: string
+    description: Blog post topic or rough idea notes
+    
+  style_samples_dir:
+    type: string
+    description: Directory containing 3-5 writing samples (*.md files)
+    optional: true
+    
+  additional_instructions:
+    type: string
+    description: Additional guidance for the drafter (optional)
+    optional: true
+    
+  with_illustrations:
+    type: boolean
+    description: Generate AI images for the post
+    default: false
+    
+  max_images:
+    type: integer
+    description: Maximum number of illustrations to generate
+    default: 3
+
+stages:
+  - name: style-analysis
+    agent: blog-creator:style-analyzer
+    instruction: |
+      Extract writing style characteristics from the provided samples.
+      
+      Samples directory: {{inputs.style_samples_dir}}
+      
+      Analyze tone, voice, vocabulary level, sentence structure, paragraph patterns,
+      common phrases, and writing patterns.
+      
+      Save the resulting StyleProfile as JSON to: style_profile.json
+      
+      Output the profile in structured JSON format matching the StyleProfile schema.
+    outputs:
+      - style_profile
+    
+  - name: draft-creation
+    agent: blog-creator:content-drafter
+    instruction: |
+      Create a blog post draft on the following topic:
+      
+      {{inputs.topic}}
+      
+      Follow this extracted style profile:
+      {{stages.style-analysis.outputs.style_profile}}
+      
+      {{#if inputs.additional_instructions}}
+      Additional instructions:
+      {{inputs.additional_instructions}}
+      {{/if}}
+      
+      Requirements:
+      - Never invent facts not in the topic notes
+      - Match the author's tone, voice, and vocabulary
+      - Use common phrases from the style profile
+      - Create clear structure (intro, body, conclusion)
+      - Save draft to: draft_v1.md
+    outputs:
+      - draft
+    
+  - name: review
+    agent: blog-creator:content-reviewer
+    instruction: |
+      Review the draft for source accuracy and style consistency.
+      
+      Draft to review:
+      {{stages.draft-creation.outputs.draft}}
+      
+      Original topic/notes:
+      {{inputs.topic}}
+      
+      Target style profile:
+      {{stages.style-analysis.outputs.style_profile}}
+      
+      Provide:
+      1. Source accuracy review (facts traceable to topic, no invented claims)
+      2. Style consistency review (tone, voice, vocabulary, structure match)
+      
+      Save review as JSON to: review_result.json
+      
+      Be specific - cite exact passages when identifying issues.
+    outputs:
+      - review_feedback
+    
+  - name: revision
+    agent: blog-creator:content-drafter
+    instruction: |
+      Revise the draft based on review feedback.
+      
+      Current draft:
+      {{stages.draft-creation.outputs.draft}}
+      
+      Review feedback:
+      {{stages.review.outputs.review_feedback}}
+      
+      Original topic:
+      {{inputs.topic}}
+      
+      Target style:
+      {{stages.style-analysis.outputs.style_profile}}
+      
+      Address all identified issues:
+      - Fix source accuracy problems first
+      - Correct style inconsistencies
+      - Maintain what's working well
+      
+      Save revised draft to: draft_v2.md
+    outputs:
+      - final_draft
+  
+  - name: illustration
+    agent: blog-creator:illustrator
+    condition: "{{inputs.with_illustrations}}"
+    instruction: |
+      Generate contextual AI images for the blog post.
+      
+      Final content:
+      {{stages.revision.outputs.final_draft}}
+      
+      Create {{inputs.max_images}} images that:
+      - Support key concepts or sections
+      - Match the post's tone and style
+      - Enhance reader engagement
+      - Are professionally produced
+      
+      Use DALL-E or Imagen for generation.
+      Save images and embed in markdown with proper alt text.
+      
+      Output illustrated version to: illustrated_draft.md
+    outputs:
+      - images
+      - illustrated_draft
+
+outputs:
+  blog_post:
+    value: "{{#if inputs.with_illustrations}}{{stages.illustration.outputs.illustrated_draft}}{{else}}{{stages.revision.outputs.final_draft}}{{/if}}"
+    description: Final blog post content
+    
+  style_profile:
+    value: "{{stages.style-analysis.outputs.style_profile}}"
+    description: Extracted writing style profile
+    
+  review_feedback:
+    value: "{{stages.review.outputs.review_feedback}}"
+    description: Review results for quality tracking
