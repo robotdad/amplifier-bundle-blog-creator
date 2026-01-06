@@ -1,13 +1,23 @@
 ---
-name: blog-creator
-version: 0.1.0
-description: AI-powered blog creation with style-aware generation and iterative refinement
+bundle:
+  name: blog-creator
+  version: 0.1.0
+  description: AI-powered blog creation with style-aware generation and iterative refinement
 
 includes:
-  - foundation
+  - bundle: git+https://github.com/microsoft/amplifier-foundation@main
+  - bundle: blog-creator:behaviors/blog-creator
 
-behaviors:
-  - blog-creator
+providers:
+  - module: provider-anthropic
+    source: git+https://github.com/microsoft/amplifier-module-provider-anthropic@main
+
+agents:
+  include:
+    - blog-creator:style-analyzer
+    - blog-creator:content-drafter
+    - blog-creator:content-reviewer
+    - blog-creator:illustrator
 
 metadata:
   author: "robotdad"
@@ -59,3 +69,11 @@ amplifier --bundle blog-creator
 - ⏳ Recipe automation (Phase 3)
 
 Current approach: Use foundation tools (read_file, write_file, bash) for LLM calls. Tool modules coming in Phase 2.
+
+---
+
+@blog-creator:context/blog-creator-instructions.md
+
+---
+
+@foundation:context/shared/common-system-base.md

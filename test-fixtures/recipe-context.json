@@ -1,0 +1,7 @@
+{
+  "topic": "Kubernetes Autoscaling in Production - How we reduced costs by 40% and achieved 99.9% uptime during traffic spikes using custom metrics instead of CPU-based scaling.",
+  "style_samples_dir": "test-fixtures/writing-samples",
+  "additional_instructions": "Keep under 1500 words, include real configuration examples",
+  "with_illustrations": "false",
+  "max_images": "0"
+}
