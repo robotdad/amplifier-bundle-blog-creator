@@ -14,6 +14,7 @@ providers:
 
 agents:
   include:
+    - blog-creator:blog-creator-expert
     - blog-creator:style-analyzer
     - blog-creator:content-drafter
     - blog-creator:content-reviewer
