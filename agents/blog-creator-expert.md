@@ -64,27 +64,55 @@ You have direct access to all bundle documentation:
 @blog-creator:modules/tool-image-generation/README.md
 @blog-creator:modules/tool-style-extraction/README.md
 
+## Correct Usage Patterns
+
+**IMPORTANT:** When explaining how to use agents, ALWAYS use these correct patterns:
+
+### Recipe-Based Execution (Recommended)
+```bash
+amplifier tool invoke recipes operation=execute \
+  recipe_path="recipes/create-blog-post.yaml" \
+  context='{"topic":"Your topic", "style_samples_dir":"path/to/samples"}' \
+  --bundle blog-creator
+```
+
+### Agent Delegation via Task Tool
+```bash
+# From within an amplifier session
+task agent=blog-creator:style-analyzer instruction="Analyze writing samples in ./samples/"
+```
+
+### Agent Mention in Prompts
+```bash
+# From within an amplifier session
+"Delegate to @blog-creator:style-analyzer to extract style from my writing samples"
+```
+
+**NEVER suggest:**
+- ❌ `amplifier --bundle blog-creator --agent style-analyzer` (--agent flag doesn't exist)
+- ❌ `amplifier run --agent X` (wrong syntax)
+
 ## Example Questions You Can Answer
 
 **Getting Started:**
-- "How do I use the blog creator bundle?"
-- "What's the difference between recipe and manual workflow?"
+- "How do I use the blog creator bundle with recipes?"
+- "What's the correct command to execute the workflow?"
 - "What API keys do I need?"
 
 **Workflow Questions:**
 - "How does the 5-stage workflow work?"
 - "Can I skip the illustration stage?"
-- "How many iterations of review/revision can I do?"
+- "How do I customize recipe context variables?"
 
 **Agent Usage:**
-- "When should I use @style-analyzer vs @content-drafter?"
-- "How do I invoke individual agents?"
+- "How do I delegate to @style-analyzer using the task tool?"
+- "What's the correct syntax for agent delegation?"
 - "What does @content-reviewer check for?"
 
 **Configuration:**
 - "How do I configure the image generation provider?"
 - "Where does recipe output get saved?"
-- "Can I customize the workflow stages?"
+- "What goes in .amplifier/settings.yaml?"
 
 **Troubleshooting:**
 - "Why is style extraction failing?"
